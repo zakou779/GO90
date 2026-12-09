@@ -1,0 +1,91 @@
+name: Universal Smart Build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+      with:
+        cmdline-tools-version: 'latest'
+        packages: 'platforms;android-34 build-tools;34.0.0 platform-tools'
+
+    - name: Auto-Fix Project Structure (ZAKARIA TV Ready)
+      run: |
+        echo 'sdk.dir=/usr/local/lib/android/sdk' > local.properties
+        
+        # فرض إعدادات Gradle الحديثة
+        cat << 'EOF' > settings.gradle
+        pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+        dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS); repositories { google(); mavenCentral() } }
+        rootProject.name = "ZakariaTV"
+        include ':app'
+        EOF
+        
+        cat << 'EOF' > build.gradle
+        buildscript { dependencies { classpath 'com.android.tools.build:gradle:8.5.0' } }
+        EOF
+        
+        # إصلاح app/build.gradle لفرض الإصدارات
+        if [ -f "app/build.gradle" ]; then
+          sed -i 's/compileSdkVersion .*/compileSdk 34/' app/build.gradle
+          sed -i 's/targetSdkVersion .*/targetSdk 34/' app/build.gradle
+          sed -i 's/minSdkVersion .*/minSdk 21/' app/build.gradle
+          sed -i 's/compileSdk .*/compileSdk 34/' app/build.gradle
+          sed -i 's/targetSdk .*/targetSdk 34/' app/build.gradle
+          sed -i 's/minSdk .*/minSdk 21/' app/build.gradle
+        fi
+        
+        # إنشاء Gradle Wrapper
+        if [ ! -f "gradlew" ]; then gradle wrapper --gradle-version 8.10.2; fi
+        chmod +x gradlew
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v3
+      with:
+        gradle-version: '8.10.2'
+        cache-disabled: true
+
+    - name: Run Build
+      run: ./gradlew assembleDebug --stacktrace
+
+    - name: Find and Prepare Build Artifacts
+      run: |
+        mkdir -p out
+        find . -type f -name '*.apk' -exec cp {} out/ \;
+        if [ -z "$(ls -A out)" ]; then
+          echo '::error::No APK found!'
+          find . -type d -name 'build' -exec ls -R {} \;
+          exit 1
+        fi
+        ls -la out/
+
+    - name: Upload APK Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Build-Artifacts
+        path: out/*
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: build-${{ github.run_number }}
+        name: Build ${{ github.run_number }}
+        files: out/*
+        draft: false
+        prerelease: false
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
