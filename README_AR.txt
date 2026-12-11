@@ -1,30 +1,41 @@
-ZAKARIA TV - GitHub Actions Ready
-=================================
-Package: com.zakaria.studio
-namespace: com.zakaria.studio
-applicationId: com.zakaria.studio
+ZAKARIA TV ULTRA — FaselHD Auto Player
+======================================
 
-تم تجهيز ملف app/build.gradle ليتوافق مع نظام الرفع/البناء المذكور:
-- Android Gradle Plugin 8.5.0 (يوفره root build.gradle الذي ينشئه تطبيق الرفع)
-- Gradle 8.10.2
-- Android SDK platform 34
-- Build Tools 34.0.0
-- Java 17
+إعدادات المشروع الأصلية محفوظة دون تغيير:
+- Package / namespace / applicationId: com.zkaria.tv
+- Java + XML
+- minSdk 23 / targetSdk 35
+- compileSdk 36 / Build Tools 36.0.0
+- Android Gradle Plugin 8.10.1
+- Gradle 8.11.1
+- JDK 21.0.10 (Temurin)
+- Java sourceCompatibility / targetCompatibility = 17
+- جميع وحدات Media3 على 1.5.1
+- ملف GitHub Actions وطريقة البناء كما في ULTRA_FIXED_BUILD.
 
-المسارات:
-app/src/main/AndroidManifest.xml
-app/src/main/java/com/zakaria/studio/MainActivity.java
-app/src/main/java/com/zakaria/studio/PlayerActivity.java
+الوظائف:
+- القنوات المباشرة والتصنيفات والبحث والمفضلة.
+- مشغل Media3 الداخلي مع HLS وDASH وMP4 وPicture-in-Picture.
+- مكتبة الأفلام والمسلسلات والأنمي والمواسم والحلقات.
+- عند اختيار فيلم أو حلقة لا تظهر قائمة روابط السيرفرات؛ يظهر زر تشغيل واحد.
+- عند الضغط على تشغيل، يجرب التطبيق المصادر تلقائياً ويجهز الروابط المباشرة.
+- Media3 يجرب السيرفرات الجاهزة بالتتابع إذا فشل أحدها.
+- إذا فشلت كل المصادر، يعرض أسماء السيرفرات التي تحتاج تحديثاً.
+- لا يوجد مشغل ويب ولا فتح لمشغل خارجي.
+- تم استبعاد Vidara/Vidaraa وLplaygo وLodynet وMxdorp وHyperwatching من تعريفات السيرفرات.
 
-طريقة الاستخدام مع تطبيقك:
-1) ارفع محتويات هذا المجلد إلى جذر GitHub repository.
-2) تطبيق الرفع الذي أرسلته ينشئ root settings.gradle و root build.gradle وملف workflow تلقائياً.
-3) تأكد أن GitHub Actions يثبت Gradle 8.10.2 قبل تنفيذ أمر gradle wrapper إذا كان workflow يستعمل wrapper.
-4) افتح Actions لمتابعة البناء وتنزيل APK من Artifacts أو Releases حسب workflow.
+ملاحظات:
+- وجود تعريف سيرفر لا يضمن عمله؛ بعض المواقع تعتمد على JavaScript أو POST أو جلسات/خطوات غير مكتملة في الالتقاط.
+- لا يعرض التطبيق صفحة بديلة عند فشل الاستخراج؛ يسجل اسم السيرفر في تقرير الفشل.
+- لم تتم إضافة Cookies أو رموز جلسات خاصة من سجلات الالتقاط.
+- صلاحية روابط البث وواجهات الاستخراج تتغير بمرور الوقت.
 
-ملاحظة مهمة:
-- أضفت workflow مستقلاً للبناء. لكن تطبيق الرفع المذكور يستبدل workflow بهذا الملف عند الرفع؛ لذلك سيستخدم workflow الموجود في كود التطبيق لا هذا الملف.
-- لا أستطيع ضمان نجاح البناء قبل تشغيله فعلياً على GitHub Actions.
-- لا تضع GitHub Personal Access Token داخل ملفات المشروع أو تنشره. التوكن الذي ظهر في المحادثة يجب إلغاؤه واستبداله.
+طريقة البناء (لم تتغير):
+1. افتح مجلد ZAKARIA_TV_ULTRA في بيئة Android.
+2. استخدم JDK 21.0.10 وGradle 8.11.1 وAndroid SDK 36 وBuild Tools 36.0.0.
+3. نفّذ: gradle --no-daemon --stacktrace clean assembleDebug
+4. APK المتوقع: app/build/outputs/apk/debug/app-debug.apk
 
-تم تطوير هذا التطبيق بكل فخر من قبل زكريا.
+التحقق:
+- سلامة الأرشيف وملفات JSON/XML يتم فحصها قبل التسليم.
+- لم يتم تشغيل Gradle assembleDebug هنا؛ لا تعتبر هذه النسخة APK مبنياً أو مختبراً حتى ينجح البناء على جهازك أو GitHub Actions.
